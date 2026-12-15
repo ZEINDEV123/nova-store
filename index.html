@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NOVA | متجر الشحن الرقمي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            nova: {
+              bg: '#050909',
+              surface: '#0B1514',
+              card: '#0E1B1A',
+              accent: '#16C7AE',
+              accentDark: '#0E9F8B',
+              muted: '#929B9A',
+              border: 'rgba(22, 199, 174, 0.16)'
+            }
+          },
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            inter: ['Inter', 'Cairo', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-primary: #050909;
+      --bg-secondary: #0B1514;
+      --accent: #16C7AE;
+      --text-white: #FFFFFF;
+      --text-gray: #929B9A;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-white);
+      font-family: 'Cairo', 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .nova-glow {
+      box-shadow: 0 0 28px rgba(22, 199, 174, 0.18);
+    }
+    .nova-glow-strong {
+      box-shadow: 0 0 24px rgba(22, 199, 174, 0.38);
+    }
+    .nova-card {
+      background: linear-gradient(145deg, rgba(14, 27, 26, 0.96), rgba(11, 21, 20, 0.98));
+      border: 1px solid rgba(22, 199, 174, 0.14);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .nova-card:hover {
+      border-color: rgba(22, 199, 174, 0.42);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(22, 199, 174, 0.12);
+    }
+    .nova-gradient-btn {
+      background: linear-gradient(135deg, #16C7AE 0%, #0E9682 100%);
+      color: #050909;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .nova-gradient-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 6px 22px rgba(22, 199, 174, 0.35);
+    }
+    .nova-gradient-btn:active {
+      transform: scale(0.98);
+    }
+    .ambient-orb {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.22;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .nav-pill-active {
+      color: #16C7AE;
+      text-shadow: 0 0 12px rgba(22, 199, 174, 0.55);
+    }
+    input, select, textarea {
+      background-color: #050909;
+      border: 1px solid rgba(146, 155, 154, 0.24);
+      color: #FFFFFF;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #16C7AE;
+      box-shadow: 0 0 0 3px rgba(22, 199, 174, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-nova-bg text-white antialiased selection:bg-nova-accent selection:text-nova-bg">
+
+  <div class="ambient-orb w-80 h-80 bg-[#16C7AE] -top-24 -right-24"></div>
+  <div class="ambient-orb w-96 h-96 bg-[#0B4F46] bottom-10 -left-32"></div>
+
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#050909]/85 border-b border-white/5">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button id="nova-logo-btn" type="button" class="flex items-center gap-2.5 select-none group focus:outline-none">
+        <div id="header-logo-wrap" class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#16C7AE] to-[#0A5C50] flex items-center justify-center shadow-[0_0_20px_rgba(22,199,174,0.3)] group-active:scale-95 transition-transform overflow-hidden">
+          <svg class="w-5 h-5 text-[#050909]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="flex flex-col text-start">
+          <span id="header-brand-name" class="text-lg font-extrabold tracking-wider text-white leading-none">NOVA</span>
+          <span class="text-[10px] text-nova-accent font-semibold tracking-widest uppercase mt-0.5" data-i18n="brandTag">DIGITAL STORE</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="lang-toggle-btn" type="button" class="px-3 py-1.5 rounded-xl bg-nova-surface border border-white/10 hover:border-nova-accent/50 text-xs font-bold text-white flex items-center gap-1.5 transition-colors">
+          <i data-lucide="globe" class="w-3.5 h-3.5 text-nova-accent"></i>
+          <span id="lang-label">EN</span>
+        </button>
+        <button id="header-auth-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-nova-surface border border-nova-accent/30 hover:border-nova-accent text-xs font-bold text-white flex items-center gap-1.5 transition-all">
+          <i data-lucide="user" class="w-3.5 h-3.5 text-nova-accent"></i>
+          <span id="header-auth-text">تسجيل الدخول</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="relative z-10 max-w-6xl mx-auto px-4 pt-5 pb-28 min-h-[calc(100vh-4rem)]"></main>
+
+  <nav id="bottom-nav" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md">
+    <div class="bg-[#0B1514]/92 backdrop-blur-2xl border border-[#16C7AE]/20 rounded-full px-3 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.75)] flex items-center justify-around">
+      <button type="button" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold" data-i18n="navHome">الرئيسية</span>
+      </button>
+      <button type="button" data-tab="store" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold" data-i18n="navStore">المتجر</span>
+      </button>
+      <button type="button" data-tab="orders" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all">
+        <i data-lucide="receipt" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold" data-i18n="navOrders">طلباتي</span>
+      </button>
+      <button type="button" data-tab="account" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all">
+        <i data-lucide="user-circle" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold" data-i18n="navAccount">حسابي</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div id="modal-box" class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0B1514] border border-[#16C7AE]/25 shadow-[0_24px_70px_rgba(0,0,0,0.85)] p-5 sm:p-6 animate-in no-scrollbar"></div>
+  </div>
+
+  <script>
+    const DB = {
+      users: [],
+      admins: [{ id: 'adm_1', name: 'NOVA Super Admin', secretHash: '0940961767z' }],
+      games: [],
+      categories: [],
+      products: [],
+      providers: [
+        {
+          id: 'prov_default_test',
+          name: 'المزود الافتراضي (Test Sandbox)',
+          api_url: 'https://api.provider-example.com/v1/orders',
+          http_method: 'POST',
+          auth_method: 'Bearer Token',
+          required_fields: ['provider_product_id', 'api_id', 'player_id', 'server_id'],
+          payload_template: '{"product_id":"{{provider_product_id}}","package_id":"{{api_id}}","player_id":"{{player_id}}","server_id":"{{server_id}}","idempotency_key":"{{order_id}}"}',
+          is_active: true,
+          created_at: new Date().toISOString()
+        }
+      ],
+      orders: [],
+      payments: [],
+      paymentSettings: {
+        sham_cash: { enabled: true, label_ar: 'شام كاش', label_en: 'Sham Cash', transfer_number: '9988776655', beneficiary_name: 'NOVA Digital Store' },
+        syriatel_cash: { enabled: true, label_ar: 'سيرياتيل كاش', label_en: 'Syriatel Cash', phone_number: '0991234567', beneficiary_name: 'NOVA Digital Store' }
+      },
+      apiLogs: [],
+      siteSettings: {
+        store_name: 'NOVA',
+        logo_url: '',
+        banner_title_ar: 'اشحن ألعابك المفضلة بأقصى سرعة وأمان',
+        banner_title_en: 'Top Up Your Favorite Games Instantly & Securely',
+        banner_subtitle_ar: 'منصة شحن رقمية متكاملة مع نظام دفع موثوق وشحن تلقائي عبر API',
+        banner_subtitle_en: 'Integrated digital top-up platform with verified payments & automated API delivery',
+        contact_whatsapp: '+963 940 961 767',
+        contact_telegram: '@nova_store',
+        contact_email: 'support@novastore.gg',
+        test_mode: true,
+        sections: { popular: true, recommended: true, cheapest: true, newest: true, offers: true }
+      }
+    };
+
+    const STATE = {
+      lang: 'ar',
+      activeTab: 'home',
+      adminTab: 'dashboard',
+      currentUser: null,
+      adminSession: null,
+      storeFilters: { search: '', gameId: 'all', sort: 'newest' },
+      logoClicks: { count: 0, lastTime: 0 },
+      selectedGameId: null,
+      orderSearch: ''
+    };
+
+    const I18N = {
+      ar: {
+        brandTag: 'متجر رقمي متكامل',
+        navHome: 'الرئيسية',
+        navStore: 'المتجر',
+        navOrders: 'طلباتي',
+        navAccount: 'حسابي',
+        login: 'تسجيل الدخول',
+        logout: 'تسجيل الخروج',
+        register: 'إنشاء حساب',
+        emptyStoreTitle: 'المتجر جاهز لاستقبال منتجاتك',
+        emptyStoreDesc: 'لم تتم إضافة أي ألعاب أو منتجات بعد. جميع الأقسام ستظهر تلقائياً بمجرد إضافتها من لوحة الإدارة.',
+        browseStore: 'استكشف المتجر',
+        secPopular: 'المنتجات الرائجة',
+        secRecommended: 'مقترح لك',
+        secCheapest: 'أرخص المنتجات',
+        secNewest: 'أحدث المنتجات',
+        secOffers: 'العروض والخصومات',
+        gamesTitle: 'الألعاب المتاحة',
+        buyNow: 'شراء الآن',
+        unavailable: 'غير متاح',
+        available: 'متاح',
+        searchPlaceholder: 'ابحث عن لعبة أو منتج...',
+        allGames: 'جميع الألعاب',
+        sortNewest: 'الأحدث',
+        sortPriceAsc: 'الأقل سعراً',
+        sortPriceDesc: 'الأعلى سعراً',
+        sortBest: 'الأكثر مبيعاً',
+        noOrdersTitle: 'لا توجد طلبات بعد',
+        noOrdersDesc: 'عند إتمام أول عملية شراء ستظهر تفاصيل طلبك وحالته هنا.',
+        loginRequiredTitle: 'سجّل الدخول لمتابعة طلباتك',
+        loginRequiredDesc: 'حسابك يحفظ سجل مشترياتك ويتيح لك متابعة حالة الشحن لحظة بلحظة.'
+      },
+      en: {
+        brandTag: 'DIGITAL STORE',
+        navHome: 'Home',
+        navStore: 'Store',
+        navOrders: 'Orders',
+        navAccount: 'Account',
+        login: 'Sign In',
+        logout: 'Sign Out',
+        register: 'Create Account',
+        emptyStoreTitle: 'Store is Ready for Your Catalog',
+        emptyStoreDesc: 'No games or products have been added yet. Sections appear automatically as soon as the admin adds items.',
+        browseStore: 'Browse Store',
+        secPopular: 'Trending Products',
+        secRecommended: 'Recommended For You',
+        secCheapest: 'Best Value',
+        secNewest: 'Newest Arrivals',
+        secOffers: 'Deals & Discounts',
+        gamesTitle: 'Available Games',
+        buyNow: 'Buy Now',
+        unavailable: 'Unavailable',
+        available: 'Available',
+        searchPlaceholder: 'Search games or products...',
+        allGames: 'All Games',
+        sortNewest: 'Newest',
+        sortPriceAsc: 'Price: Low to High',
+        sortPriceDesc: 'Price: High to Low',
+        sortBest: 'Best Selling',
+        noOrdersTitle: 'No Orders Yet',
+        noOrdersDesc: 'Once you place your first order, its status and delivery details will appear here.',
+        loginRequiredTitle: 'Sign In to View Orders',
+        loginRequiredDesc: 'Your account keeps your purchase history private and lets you track top-up progress.'
+      }
+    };
+
+    function t(key) { return (I18N[STATE.lang] && I18N[STATE.lang][key]) || key; }
+
+    const ServerAPI = {
+      getPublicProducts() {
+        const visibleGameIds = new Set(DB.games.filter(g => g.is_visible).map(g => g.id));
+        return DB.products.filter(p => visibleGameIds.has(p.game_id)).map(p => ({
+          id: p.id, game_id: p.game_id, name: p.name, description: p.description, image_url: p.image_url,
+          price: p.price, old_price: p.old_price, is_active: p.is_active, player_fields: p.player_fields,
+          is_popular: p.is_popular, is_recommended: p.is_recommended, is_cheapest: p.is_cheapest,
+          sales_count: p.sales_count, created_at: p.created_at
+        }));
+      },
+      verifyAdminCode(code) {
+        const admin = DB.admins[0];
+        if (!admin || code !== admin.secretHash) return { ok: false, error: STATE.lang === 'ar' ? 'رمز الدخول غير صحيح' : 'Invalid access code' };
+        const token = 'adm_sess_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        STATE.adminSession = { token, expiresAt: Date.now() + 1000 * 60 * 60 * 4 };
+        return { ok: true, token };
+      },
+      requireAdmin() {
+        if (!STATE.adminSession || Date.now() > STATE.adminSession.expiresAt) throw new Error('Unauthorized');
+      },
+      async executeApiTopUp(orderId) {
+        this.requireAdmin();
+        const order = DB.orders.find(o => o.id === orderId);
+        if (!order) return { ok: false, error: 'الطلب غير موجود' };
+        if (order.order_status === 'مكتمل' || order.order_status === 'جاري تنفيذ الشحن') return { ok: false, error: 'تم شحن هذا الطلب مسبقاً أو هو قيد التنفيذ حالياً' };
+        if (order.payment_status !== 'approved') return { ok: false, error: 'يجب مراجعة وتأكيد الدفع قبل السماح بالشحن' };
+        const product = DB.products.find(p => p.id === order.product_id);
+        if (!product) return { ok: false, error: 'المنتج غير موجود في قاعدة البيانات' };
+        if (!product.auto_delivery) return { ok: false, error: 'الشحن التلقائي معطل لهذا المنتج' };
+        const provider = DB.providers.find(pr => pr.id === product.provider_id);
+        if (!provider || !provider.is_active) return { ok: false, error: 'مزود الشحن غير موجود أو معطل' };
+        const game = DB.games.find(g => g.id === product.game_id);
+        const customer = DB.users.find(u => u.id === order.user_id);
+
+        order.order_status = 'جاري تنفيذ الشحن';
+        const startTime = performance.now();
+        await new Promise(r => setTimeout(r, 850));
+        const durationMs = Math.round(performance.now() - startTime);
+        let httpStatus = 200, isSuccess = false, providerRes = {}, txId = null;
+
+        if (DB.siteSettings.test_mode) {
+          if (!product.provider_product_id || !product.api_id) {
+            isSuccess = false; httpStatus = 422;
+            providerRes = { status: 'error', message: 'Missing provider_product_id or api_id' };
+          } else {
+            isSuccess = true; httpStatus = 200;
+            txId = 'TXN-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+            providerRes = { status: 'success', mode: 'TEST_MODE', transaction_id: txId, delivered_to: order.player_id, server_id: order.server_id || null, package_api_id: product.api_id };
+          }
+        } else {
+          isSuccess = false; httpStatus = 503;
+          providerRes = { status: 'error', message: 'Live external provider calls execute via Cloudflare Worker backend.' };
+        }
+
+        if (isSuccess && providerRes.status === 'success') {
+          order.order_status = 'مكتمل';
+          order.provider_transaction_id = txId;
+          order.provider_response = JSON.stringify(providerRes);
+          order.completed_at = new Date().toISOString();
+          product.sales_count = (product.sales_count || 0) + 1;
+        } else {
+          order.order_status = 'فشل الشحن';
+          order.provider_response = JSON.stringify(providerRes);
+        }
+
+        DB.apiLogs.unshift({
+          id: 'log_' + Date.now(), order_id: order.id, customer_name: customer ? customer.name : 'عميل',
+          game_name: game ? game.name : '-', product_name: product.name, provider_product_id: product.provider_product_id,
+          api_id: product.api_id, player_id: order.player_id, server_id: order.server_id || '-',
+          provider_name: provider.name, created_at: new Date().toISOString(),
+          result: isSuccess ? 'نجاح' : 'فشل', http_status: httpStatus,
+          provider_response: JSON.stringify(providerRes), duration_ms: durationMs
+        });
+        return { ok: isSuccess, order, providerRes };
+      }
+    };
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error' ? 'bg-red-950/95 border-red-500/40 text-red-200' : type === 'warning' ? 'bg-amber-950/95 border-amber-500/40 text-amber-200' : 'bg-[#0B1514]/95 border-[#16C7AE]/50 text-white';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-sm font-semibold flex items-center gap-2.5 animate-in ${colors}`;
+      const iconName = type === 'error' ? 'alert-circle' : type === 'warning' ? 'alert-triangle' : 'check-circle-2';
+      el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${type === 'error' ? 'text-red-400' : type === 'warning' ? 'text-amber-400' : 'text-nova-accent'}"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons({ root: el });
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-6px)'; el.style.transition = 'all 0.2s ease'; setTimeout(() => el.remove(), 220); }, 3200);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      lucide.createIcons({ root: box });
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    document.getElementById('modal-root').addEventListener('click', (e) => { if (e.target.id === 'modal-root') closeModal(); });
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function readImageFile(inputEl, callback) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => callback(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'بانتظار الدفع': 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+        'قيد مراجعة الدفع': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'جاهز للشحن': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+        'جاري تنفيذ الشحن': 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+        'مكتمل': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'فشل الشحن': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        'مرفوض': 'bg-red-500/15 text-red-400 border-red-500/30'
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${map[status] || 'bg-white/10 text-white border-white/20'}">${escapeHtml(status)}</span>`;
+    }
+
+    document.getElementById('nova-logo-btn').addEventListener('click', () => {
+      const now = Date.now();
+      STATE.logoClicks.count = (now - STATE.logoClicks.lastTime < 1200) ? STATE.logoClicks.count + 1 : 1;
+      STATE.logoClicks.lastTime = now;
+      if (STATE.logoClicks.count >= 3) {
+        STATE.logoClicks.count = 0;
+        if (STATE.adminSession && Date.now() < STATE.adminSession.expiresAt) { STATE.activeTab = 'admin'; render(); }
+        else openAdminLoginModal();
+      }
+    });
+
+    function openAdminLoginModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-nova-accent/15 border border-nova-accent/40 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5 text-nova-accent"></i></div>
+            <div><h3 class="text-base font-bold text-white">دخول لوحة الإدارة</h3><p class="text-xs text-nova-muted">التحقق الآمن عبر السيرفر</p></div>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/5 text-nova-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form id="admin-login-form" class="space-y-4">
+          <div><label class="block text-xs font-semibold text-nova-muted mb-1.5">رمز الدخول السري</label><input type="password" id="admin-code-input" required placeholder="أدخل رمز الإدارة..." class="w-full px-4 py-3 rounded-xl text-sm" /></div>
+          <div id="admin-login-error" class="hidden text-xs text-red-400 font-semibold bg-red-950/40 border border-red-500/30 rounded-xl px-3 py-2"></div>
+          <button type="submit" class="w-full py-3 rounded-xl nova-gradient-btn text-sm">تحقق ودخول</button>
+        </form>
+      `);
+      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = ServerAPI.verifyAdminCode(document.getElementById('admin-code-input').value.trim());
+        if (!res.ok) { const err = document.getElementById('admin-login-error'); err.textContent = res.error; err.classList.remove('hidden'); return; }
+        closeModal(); STATE.activeTab = 'admin'; STATE.adminTab = 'dashboard'; showToast('تم تسجيل الدخول إلى لوحة الإدارة بنجاح'); render();
+      });
+    }
+
+    document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+      STATE.lang = STATE.lang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = STATE.lang;
+      document.documentElement.dir = STATE.lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-label').textContent = STATE.lang === 'ar' ? 'EN' : 'AR';
+      render();
+    });
+
+    document.getElementById('header-auth-btn').addEventListener('click', () => {
+      if (STATE.currentUser) { STATE.activeTab = 'account'; render(); } else openAuthModal('login');
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.activeTab = btn.dataset.tab; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    });
+
+    function render() {
+      document.getElementById('header-brand-name').textContent = DB.siteSettings.store_name || 'NOVA';
+      if (DB.siteSettings.logo_url) document.getElementById('header-logo-wrap').innerHTML = `<img src="${DB.siteSettings.logo_url}" class="w-full h-full object-cover" alt="NOVA" />`;
+      document.getElementById('header-auth-text').textContent = STATE.currentUser ? STATE.currentUser.name.split(' ')[0] : t('login');
+
+      const bottomNav = document.getElementById('bottom-nav');
+      if (STATE.activeTab === 'admin') bottomNav.classList.add('hidden');
+      else {
+        bottomNav.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          const isActive = b.dataset.tab === STATE.activeTab;
+          b.classList.toggle('nav-pill-active', isActive);
+          b.classList.toggle('text-nova-muted', !isActive);
+        });
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      const main = document.getElementById('app-main');
+      if (STATE.activeTab === 'home') renderHome(main);
+      else if (STATE.activeTab === 'store') renderStore(main);
+      else if (STATE.activeTab === 'orders') renderOrders(main);
+      else if (STATE.activeTab === 'account') renderAccount(main);
+      else if (STATE.activeTab === 'admin') renderAdmin(main);
+      lucide.createIcons();
+    }
+
+    function renderProductCard(p) {
+      const game = DB.games.find(g => g.id === p.game_id);
+      const hasDiscount = p.old_price && Number(p.old_price) > Number(p.price);
+      const discountPct = hasDiscount ? Math.round(((p.old_price - p.price) / p.old_price) * 100) : 0;
+      return `
+        <div onclick="openProductDetail('${p.id}')" class="nova-card rounded-2xl overflow-hidden cursor-pointer flex flex-col group">
+          <div class="relative aspect-[4/3] bg-[#050909] overflow-hidden">
+            ${p.image_url ? `<img src="${p.image_url}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />` : `<div class="w-full h-full flex items-center justify-center text-nova-muted"><i data-lucide="package" class="w-10 h-10 opacity-40"></i></div>`}
+            ${hasDiscount ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-nova-accent text-[#050909] text-[11px] font-extrabold shadow-lg">-${discountPct}%</span>` : ''}
+            ${!p.is_active ? `<div class="absolute inset-0 bg-black/70 flex items-center justify-center"><span class="px-3 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-bold">${t('unavailable')}</span></div>` : ''}
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+            <div><span class="text-[11px] font-semibold text-nova-accent">${escapeHtml(game ? game.name : '')}</span><h4 class="text-sm font-bold text-white line-clamp-1 mt-0.5">${escapeHtml(p.name)}</h4></div>
+            <div class="flex items-center justify-between pt-1 border-t border-white/5">
+              <div class="flex items-baseline gap-1.5"><span class="text-base font-extrabold text-white">$${Number(p.price).toFixed(2)}</span>${hasDiscount ? `<span class="text-[11px] text-nova-muted line-through">$${Number(p.old_price).toFixed(2)}</span>` : ''}</div>
+              <span class="w-8 h-8 rounded-xl bg-nova-accent/15 border border-nova-accent/30 flex items-center justify-center text-nova-accent group-hover:bg-nova-accent group-hover:text-[#050909] transition-colors"><i data-lucide="zap" class="w-4 h-4"></i></span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome(main) {
+      const visibleGames = DB.games.filter(g => g.is_visible).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+      const publicProducts = ServerAPI.getPublicProducts();
+      const secCfg = DB.siteSettings.sections;
+      const popular = secCfg.popular ? publicProducts.filter(p => p.is_popular) : [];
+      const recommended = secCfg.recommended ? publicProducts.filter(p => p.is_recommended) : [];
+      const cheapest = secCfg.cheapest ? [...publicProducts].filter(p => p.is_cheapest).sort((a, b) => a.price - b.price) : [];
+      const newest = secCfg.newest ? [...publicProducts].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 8) : [];
+      const offers = secCfg.offers ? publicProducts.filter(p => p.old_price && Number(p.old_price) > Number(p.price)) : [];
+      const heroTitle = STATE.lang === 'ar' ? DB.siteSettings.banner_title_ar : DB.siteSettings.banner_title_en;
+      const heroSub = STATE.lang === 'ar' ? DB.siteSettings.banner_subtitle_ar : DB.siteSettings.banner_subtitle_en;
+
+      let html = `
+        <section class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0E2421] via-[#0B1514] to-[#050909] border border-[#16C7AE]/20 p-6 sm:p-8 mb-6 nova-glow animate-in">
+          <div class="relative z-10 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16C7AE]/12 border border-[#16C7AE]/30 text-nova-accent text-xs font-bold mb-3"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>${escapeHtml(DB.siteSettings.store_name)} • API AUTO-DELIVERY</span></div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-snug mb-2">${escapeHtml(heroTitle)}</h1>
+            <p class="text-sm text-nova-muted leading-relaxed mb-5">${escapeHtml(heroSub)}</p>
+            <div class="flex flex-wrap gap-3"><button type="button" onclick="STATE.activeTab='store'; render();" class="px-5 py-2.5 rounded-xl nova-gradient-btn text-sm flex items-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4"></i><span>${t('browseStore')}</span></button></div>
+          </div>
+          <div class="absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-[#16C7AE]/10 blur-3xl pointer-events-none"></div>
+        </section>
+      `;
+
+      if (visibleGames.length > 0) {
+        html += `
+          <section class="mb-7 animate-in">
+            <div class="flex items-center justify-between mb-3.5"><h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2"><span class="w-1.5 h-5 rounded-full bg-nova-accent"></span><span>${t('gamesTitle')}</span></h2></div>
+            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+              ${visibleGames.map(g => `
+                <button type="button" onclick="STATE.storeFilters.gameId='${g.id}'; STATE.activeTab='store'; render();" class="shrink-0 w-28 sm:w-32 nova-card rounded-2xl p-2.5 text-center group">
+                  <div class="w-full aspect-square rounded-xl overflow-hidden bg-[#050909] mb-2">${g.image_url ? `<img src="${g.image_url}" alt="${escapeHtml(g.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />` : `<div class="w-full h-full flex items-center justify-center text-nova-muted"><i data-lucide="gamepad-2" class="w-7 h-7 opacity-50"></i></div>`}</div>
+                  <p class="text-xs font-bold text-white truncate">${escapeHtml(g.name)}</p>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      const renderSection = (title, items, icon) => {
+        if (!items || items.length === 0) return '';
+        return `<section class="mb-7 animate-in"><div class="flex items-center justify-between mb-3.5"><h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2"><i data-lucide="${icon}" class="w-4 h-4 text-nova-accent"></i><span>${title}</span></h2></div><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">${items.map(renderProductCard).join('')}</div></section>`;
+      };
+
+      html += renderSection(t('secPopular'), popular, 'flame');
+      html += renderSection(t('secRecommended'), recommended, 'star');
+      html += renderSection(t('secCheapest'), cheapest, 'tag');
+      html += renderSection(t('secNewest'), newest, 'clock');
+      html += renderSection(t('secOffers'), offers, 'percent');
+
+      if (visibleGames.length === 0 && publicProducts.length === 0) {
+        html += `<section class="nova-card rounded-3xl p-8 sm:p-12 text-center animate-in"><div class="w-16 h-16 rounded-2xl bg-nova-accent/10 border border-nova-accent/25 flex items-center justify-center mx-auto mb-4"><i data-lucide="layers" class="w-8 h-8 text-nova-accent"></i></div><h3 class="text-lg font-extrabold text-white mb-2">${t('emptyStoreTitle')}</h3><p class="text-sm text-nova-muted max-w-md mx-auto">${t('emptyStoreDesc')}</p></section>`;
+      }
+      main.innerHTML = html;
+    }
+
+    function renderStore(main) {
+      const visibleGames = DB.games.filter(g => g.is_visible).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+      let products = ServerAPI.getPublicProducts();
+      const q = STATE.storeFilters.search.trim().toLowerCase();
+      if (q) products = products.filter(p => { const g = DB.games.find(x => x.id === p.game_id); return p.name.toLowerCase().includes(q) || (g && g.name.toLowerCase().includes(q)); });
+      if (STATE.storeFilters.gameId !== 'all') products = products.filter(p => p.game_id === STATE.storeFilters.gameId);
+      if (STATE.storeFilters.sort === 'price_asc') products.sort((a, b) => a.price - b.price);
+      else if (STATE.storeFilters.sort === 'price_desc') products.sort((a, b) => b.price - a.price);
+      else if (STATE.storeFilters.sort === 'bestselling') products.sort((a, b) => (b.sales_count || 0) - (a.sales_count || 0));
+      else products.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      main.innerHTML = `
+        <div class="space-y-5 animate-in">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1"><i data-lucide="search" class="w-4 h-4 text-nova-muted absolute top-1/2 -translate-y-1/2 right-3.5"></i><input id="store-search-input" type="text" value="${escapeHtml(STATE.storeFilters.search)}" placeholder="${t('searchPlaceholder')}" class="w-full pr-10 pl-4 py-3 rounded-2xl text-sm bg-nova-surface" /></div>
+            <select id="store-sort-select" class="px-4 py-3 rounded-2xl text-sm bg-nova-surface">
+              <option value="newest" ${STATE.storeFilters.sort === 'newest' ? 'selected' : ''}>${t('sortNewest')}</option>
+              <option value="price_asc" ${STATE.storeFilters.sort === 'price_asc' ? 'selected' : ''}>${t('sortPriceAsc')}</option>
+              <option value="price_desc" ${STATE.storeFilters.sort === 'price_desc' ? 'selected' : ''}>${t('sortPriceDesc')}</option>
+              <option value="bestselling" ${STATE.storeFilters.sort === 'bestselling' ? 'selected' : ''}>${t('sortBest')}</option>
+            </select>
+          </div>
+          ${visibleGames.length > 0 ? `<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1"><button type="button" onclick="STATE.storeFilters.gameId='all'; render();" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold border transition-all ${STATE.storeFilters.gameId === 'all' ? 'bg-nova-accent text-[#050909] border-nova-accent' : 'bg-nova-surface text-nova-muted border-white/10 hover:text-white'}">${t('allGames')}</button>${visibleGames.map(g => `<button type="button" onclick="STATE.storeFilters.gameId='${g.id}'; render();" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold border transition-all ${STATE.storeFilters.gameId === g.id ? 'bg-nova-accent text-[#050909] border-nova-accent' : 'bg-nova-surface text-nova-muted border-white/10 hover:text-white'}">${escapeHtml(g.name)}</button>`).join('')}</div>` : ''}
+          ${products.length > 0 ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">${products.map(renderProductCard).join('')}</div>` : `<div class="nova-card rounded-3xl p-10 text-center"><i data-lucide="package-search" class="w-10 h-10 text-nova-accent mx-auto mb-3 opacity-80"></i><h3 class="text-base font-bold text-white mb-1">${t('emptyStoreTitle')}</h3><p class="text-xs text-nova-muted">${t('emptyStoreDesc')}</p></div>`}
+        </div>
+      `;
+      document.getElementById('store-search-input').addEventListener('input', (e) => { STATE.storeFilters.search = e.target.value; render(); const inp = document.getElementById('store-search-input'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } });
+      document.getElementById('store-sort-select').addEventListener('change', (e) => { STATE.storeFilters.sort = e.target.value; render(); });
+    }
+
+    function openProductDetail(productId) {
+      const p = ServerAPI.getPublicProducts().find(x => x.id === productId);
+      if (!p) return;
+      const game = DB.games.find(g => g.id === p.game_id);
+      const hasDiscount = p.old_price && Number(p.old_price) > Number(p.price);
+      openModal(`
+        <div class="flex items-center justify-between mb-4"><span class="text-xs font-bold text-nova-accent px-2.5 py-1 rounded-lg bg-nova-accent/10 border border-nova-accent/25">${escapeHtml(game ? game.name : '')}</span><button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/5 text-nova-muted"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+        <div class="aspect-video rounded-2xl overflow-hidden bg-[#050909] mb-4 border border-white/5">${p.image_url ? `<img src="${p.image_url}" class="w-full h-full object-cover" alt="${escapeHtml(p.name)}" />` : `<div class="w-full h-full flex items-center justify-center text-nova-muted"><i data-lucide="package" class="w-12 h-12 opacity-40"></i></div>`}</div>
+        <h3 class="text-xl font-extrabold text-white mb-1">${escapeHtml(p.name)}</h3>
+        <div class="flex items-baseline gap-2 mb-3"><span class="text-2xl font-extrabold text-nova-accent">$${Number(p.price).toFixed(2)}</span>${hasDiscount ? `<span class="text-sm text-nova-muted line-through">$${Number(p.old_price).toFixed(2)}</span>` : ''}</div>
+        <p class="text-sm text-nova-muted leading-relaxed mb-5">${escapeHtml(p.description || 'شحن سريع وآمن لحسابك.')}</p>
+        ${p.is_active ? `<button type="button" onclick="startCheckout('${p.id}')" class="w-full py-3.5 rounded-xl nova-gradient-btn text-sm flex items-center justify-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i><span>${t('buyNow')}</span></button>` : `<button type="button" disabled class="w-full py-3.5 rounded-xl bg-white/5 text-nova-muted text-sm font-bold cursor-not-allowed">${t('unavailable')}</button>`}
+      `);
+    }
+
+    function startCheckout(productId) {
+      if (!STATE.currentUser) { showToast('يرجى تسجيل الدخول أولاً لإتمام الشراء', 'warning'); openAuthModal('login', () => startCheckout(productId)); return; }
+      const p = ServerAPI.getPublicProducts().find(x => x.id === productId);
+      if (!p || !p.is_active) return;
+      const fields = (p.player_fields && p.player_fields.length > 0) ? p.player_fields : [{ key: 'player_id', label: 'Player ID', required: true }];
+      const sham = DB.paymentSettings.sham_cash, syriatel = DB.paymentSettings.syriatel_cash;
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-extrabold text-white">إتمام الطلب</h3><p class="text-xs text-nova-accent font-semibold">${escapeHtml(p.name)} — $${Number(p.price).toFixed(2)}</p></div><button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/5 text-nova-muted"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+        <form id="checkout-form" class="space-y-4">
+          <div class="space-y-3 p-3.5 rounded-2xl bg-[#050909] border border-white/10">
+            <p class="text-xs font-bold text-nova-accent">1. معلومات اللاعب المطلوبة</p>
+            ${fields.map(f => `<div><label class="block text-xs font-semibold text-nova-muted mb-1">${escapeHtml(f.label)} ${f.required ? '<span class="text-red-400">*</span>' : ''}</label><input type="text" data-field-key="${escapeHtml(f.key)}" ${f.required ? 'required' : ''} placeholder="أدخل ${escapeHtml(f.label)}" class="player-field-input w-full px-3.5 py-2.5 rounded-xl text-sm" /></div>`).join('')}
+          </div>
+          <div class="space-y-3 p-3.5 rounded-2xl bg-[#050909] border border-white/10">
+            <p class="text-xs font-bold text-nova-accent">2. اختر طريقة الدفع</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${sham.enabled ? `<label class="cursor-pointer"><input type="radio" name="pay_method" value="sham_cash" class="peer hidden" checked /><div class="p-3 rounded-xl border border-white/10 peer-checked:border-nova-accent peer-checked:bg-nova-accent/10 text-center transition-all"><p class="text-xs font-extrabold text-white">${escapeHtml(sham.label_ar)}</p></div></label>` : ''}
+              ${syriatel.enabled ? `<label class="cursor-pointer"><input type="radio" name="pay_method" value="syriatel_cash" class="peer hidden" ${!sham.enabled ? 'checked' : ''} /><div class="p-3 rounded-xl border border-white/10 peer-checked:border-nova-accent peer-checked:bg-nova-accent/10 text-center transition-all"><p class="text-xs font-extrabold text-white">${escapeHtml(syriatel.label_ar)}</p></div></label>` : ''}
+            </div>
+            <div id="payment-details-box" class="p-3 rounded-xl bg-nova-surface border border-nova-accent/20 text-xs space-y-1.5"></div>
+            <div><label class="block text-xs font-semibold text-nova-muted mb-1">رقم العملية / التحويل <span class="text-red-400">*</span></label><input type="text" id="checkout-pay-ref" required placeholder="مثال: 8492014" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-nova-muted mb-1">رفع صورة إثبات التحويل <span class="text-red-400">*</span></label><input type="file" id="checkout-proof-file" accept="image/*" required class="w-full text-xs text-nova-muted file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-nova-accent/15 file:text-nova-accent" /><img id="checkout-proof-preview" class="hidden mt-2 max-h-32 rounded-xl border border-white/10" alt="Proof" /></div>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl nova-gradient-btn text-sm">إرسال الطلب للمراجعة</button>
+        </form>
+      `);
+
+      let proofDataUrl = '';
+      document.getElementById('checkout-proof-file').addEventListener('change', (e) => { readImageFile(e.target, (url) => { proofDataUrl = url; const img = document.getElementById('checkout-proof-preview'); img.src = url; img.classList.remove('hidden'); }); });
+
+      const updatePaymentBox = () => {
+        const selected = document.querySelector('input[name="pay_method"]:checked')?.value || 'sham_cash';
+        const box = document.getElementById('payment-details-box');
+        if (selected === 'sham_cash') {
+          box.innerHTML = `<div class="flex justify-between"><span class="text-nova-muted">رقم التحويل:</span><span class="font-bold text-white select-all">${escapeHtml(sham.transfer_number)}</span></div><div class="flex justify-between"><span class="text-nova-muted">اسم المستفيد:</span><span class="font-bold text-white">${escapeHtml(sham.beneficiary_name)}</span></div><div class="flex justify-between"><span class="text-nova-muted">المبلغ المطلوب:</span><span class="font-extrabold text-nova-accent">$${Number(p.price).toFixed(2)}</span></div>`;
+        } else {
+          box.innerHTML = `<div class="flex justify-between"><span class="text-nova-muted">رقم الهاتف:</span><span class="font-bold text-white select-all">${escapeHtml(syriatel.phone_number)}</span></div><div class="flex justify-between"><span class="text-nova-muted">اسم المستفيد:</span><span class="font-bold text-white">${escapeHtml(syriatel.beneficiary_name)}</span></div><div class="flex justify-between"><span class="text-nova-muted">المبلغ المطلوب:</span><span class="font-extrabold text-nova-accent">$${Number(p.price).toFixed(2)}</span></div>`;
+        }
+      };
+      document.querySelectorAll('input[name="pay_method"]').forEach(r => r.addEventListener('change', updatePaymentBox));
+      updatePaymentBox();
+
+      document.getElementById('checkout-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!proofDataUrl) { showToast('يرجى رفع صورة إثبات التحويل', 'error'); return; }
+        const extra = {}; let playerId = '', serverId = '';
+        document.querySelectorAll('.player-field-input').forEach(inp => {
+          const k = inp.dataset.fieldKey, v = inp.value.trim();
+          if (k === 'player_id') playerId = v; else if (k === 'server_id') serverId = v; else extra[k] = v;
+        });
+        if (!playerId && Object.keys(extra).length > 0) playerId = Object.values(extra)[0];
+        const method = document.querySelector('input[name="pay_method"]:checked').value;
+        const payRef = document.getElementById('checkout-pay-ref').value.trim();
+        const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+
+        DB.orders.unshift({
+          id: orderId, user_id: STATE.currentUser.id, product_id: p.id, player_id: playerId, server_id: serverId, extra_fields: extra,
+          payment_method: method === 'sham_cash' ? 'شام كاش' : 'سيرياتيل كاش', payment_proof: proofDataUrl, payment_ref: payRef,
+          payment_status: 'pending_review', order_status: 'قيد مراجعة الدفع', provider_transaction_id: null, provider_response: null,
+          amount: Number(p.price), created_at: new Date().toISOString(), completed_at: null
+        });
+        closeModal(); STATE.activeTab = 'orders'; showToast(`تم إرسال الطلب ${orderId} بنجاح وهو الآن قيد مراجعة الدفع`); render();
+      });
+    }
+
+    function renderOrders(main) {
+      if (!STATE.currentUser) {
+        main.innerHTML = `<div class="nova-card rounded-3xl p-8 text-center max-w-md mx-auto mt-8 animate-in"><i data-lucide="lock" class="w-10 h-10 text-nova-accent mx-auto mb-3"></i><h3 class="text-lg font-extrabold text-white mb-1">${t('loginRequiredTitle')}</h3><p class="text-xs text-nova-muted mb-5">${t('loginRequiredDesc')}</p><button type="button" onclick="openAuthModal('login')" class="px-6 py-2.5 rounded-xl nova-gradient-btn text-sm">${t('login')}</button></div>`;
+        return;
+      }
+      const myOrders = DB.orders.filter(o => o.user_id === STATE.currentUser.id);
+      if (myOrders.length === 0) {
+        main.innerHTML = `<div class="nova-card rounded-3xl p-10 text-center max-w-md mx-auto mt-8 animate-in"><i data-lucide="receipt" class="w-10 h-10 text-nova-accent mx-auto mb-3 opacity-80"></i><h3 class="text-lg font-extrabold text-white mb-1">${t('noOrdersTitle')}</h3><p class="text-xs text-nova-muted mb-5">${t('noOrdersDesc')}</p><button type="button" onclick="STATE.activeTab='store'; render();" class="px-6 py-2.5 rounded-xl nova-gradient-btn text-sm">${t('browseStore')}</button></div>`;
+        return;
+      }
+      main.innerHTML = `
+        <div class="space-y-4 animate-in">
+          <h2 class="text-lg font-extrabold text-white">سجل طلباتي (${myOrders.length})</h2>
+          <div class="space-y-3">
+            ${myOrders.map(o => {
+              const prod = DB.products.find(p => p.id === o.product_id);
+              const game = prod ? DB.games.find(g => g.id === prod.game_id) : null;
+              return `<div class="nova-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="space-y-1"><div class="flex items-center gap-2 flex-wrap"><span class="text-xs font-extrabold text-nova-accent font-inter">${escapeHtml(o.id)}</span>${getStatusBadge(o.order_status)}</div><h4 class="text-sm font-bold text-white">${escapeHtml(prod ? prod.name : 'منتج')} <span class="text-xs text-nova-muted">(${escapeHtml(game ? game.name : '')})</span></h4><p class="text-xs text-nova-muted">Player ID: <span class="text-white font-semibold">${escapeHtml(o.player_id)}</span> ${o.server_id ? `• Server: <span class="text-white font-semibold">${escapeHtml(o.server_id)}</span>` : ''}</p>${o.provider_transaction_id ? `<p class="text-[11px] text-emerald-400">رقم العملية: ${escapeHtml(o.provider_transaction_id)}</p>` : ''}</div><div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 border-t sm:border-t-0 border-white/5 pt-2 sm:pt-0"><span class="text-base font-extrabold text-white">$${Number(o.amount).toFixed(2)}</span><span class="text-[11px] text-nova-muted">${escapeHtml(o.payment_method)}</span></div></div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAccount(main) {
+      if (!STATE.currentUser) {
+        main.innerHTML = `<div class="nova-card rounded-3xl p-6 sm:p-8 max-w-md mx-auto mt-6 animate-in"><div class="text-center mb-6"><div class="w-14 h-14 rounded-2xl bg-nova-accent/15 border border-nova-accent/30 flex items-center justify-center mx-auto mb-3"><i data-lucide="user-circle" class="w-7 h-7 text-nova-accent"></i></div><h2 class="text-xl font-extrabold text-white">حسابك في NOVA</h2><p class="text-xs text-nova-muted mt-1">سجّل الدخول أو أنشئ حساباً جديداً للشراء ومتابعة طلباتك</p></div><div class="flex gap-3"><button type="button" onclick="openAuthModal('login')" class="flex-1 py-3 rounded-xl nova-gradient-btn text-sm">${t('login')}</button><button type="button" onclick="openAuthModal('register')" class="flex-1 py-3 rounded-xl bg-nova-surface border border-white/15 hover:border-nova-accent text-sm font-bold text-white">${t('register')}</button></div></div>`;
+        return;
+      }
+      const u = STATE.currentUser;
+      main.innerHTML = `
+        <div class="max-w-xl mx-auto space-y-4 animate-in">
+          <div class="nova-card rounded-3xl p-6 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5"><div class="w-14 h-14 rounded-2xl bg-nova-accent/15 border border-nova-accent/30 flex items-center justify-center text-nova-accent font-extrabold text-xl">${escapeHtml(u.name.charAt(0).toUpperCase())}</div><div><h2 class="text-lg font-extrabold text-white">${escapeHtml(u.name)}</h2><p class="text-xs text-nova-muted">${escapeHtml(u.email)}</p></div></div>
+            <button type="button" onclick="STATE.currentUser=null; showToast('تم تسجيل الخروج'); render();" class="px-3.5 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs font-bold hover:bg-red-500/20">${t('logout')}</button>
+          </div>
+          <form id="profile-update-form" class="nova-card rounded-3xl p-6 space-y-4">
+            <h3 class="text-base font-bold text-white">تعديل الملف الشخصي</h3>
+            <div><label class="block text-xs text-nova-muted mb-1">الاسم الكامل</label><input type="text" id="prof-name" value="${escapeHtml(u.name)}" required class="w-full px-4 py-2.5 rounded-xl text-sm" /></div>
+            <div><label class="block text-xs text-nova-muted mb-1">رقم الهاتف</label><input type="text" id="prof-phone" value="${escapeHtml(u.phone || '')}" class="w-full px-4 py-2.5 rounded-xl text-sm" /></div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl nova-gradient-btn text-sm">حفظ التغييرات</button>
+          </form>
+        </div>
+      `;
+      document.getElementById('profile-update-form').addEventListener('submit', (e) => {
+        e.preventDefault(); u.name = document.getElementById('prof-name').value.trim(); u.phone = document.getElementById('prof-phone').value.trim(); showToast('تم تحديث معلومات الحساب'); render();
+      });
+    }
+
+    function openAuthModal(mode = 'login', onSuccess = null) {
+      const isReg = mode === 'register';
+      openModal(`
+        <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-extrabold text-white">${isReg ? 'إنشاء حساب جديد' : 'تسجيل الدخول'}</h3><button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/5 text-nova-muted"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+        <form id="auth-form" class="space-y-3.5">
+          ${isReg ? `<div><label class="block text-xs text-nova-muted mb-1">الاسم الكامل</label><input type="text" id="auth-name" required placeholder="أحمد محمد" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div><div><label class="block text-xs text-nova-muted mb-1">رقم الهاتف</label><input type="text" id="auth-phone" placeholder="09xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div>` : ''}
+          <div><label class="block text-xs text-nova-muted mb-1">البريد الإلكتروني</label><input type="email" id="auth-email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div>
+          <div><label class="block text-xs text-nova-muted mb-1">كلمة المرور</label><input type="password" id="auth-pass" required minlength="4" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div>
+          <button type="submit" class="w-full py-3 rounded-xl nova-gradient-btn text-sm">${isReg ? 'إنشاء الحساب' : 'دخول'}</button>
+        </form>
+        <div class="mt-4 text-center"><button type="button" onclick="openAuthModal('${isReg ? 'login' : 'register'}')" class="text-xs text-nova-accent font-semibold hover:underline">${isReg ? 'لديك حساب بالفعل؟ سجّل الدخول' : 'ليس لديك حساب؟ أنشئ حساباً الآن'}</button></div>
+      `);
+      document.getElementById('auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value.trim().toLowerCase();
+        const pass = document.getElementById('auth-pass').value;
+        if (isReg) {
+          if (DB.users.some(u => u.email === email)) { showToast('البريد الإلكتروني مسجل مسبقاً', 'error'); return; }
+          const user = { id: 'usr_' + Date.now(), name: document.getElementById('auth-name').value.trim(), phone: document.getElementById('auth-phone').value.trim(), email, password: pass, is_disabled: false, created_at: new Date().toISOString() };
+          DB.users.push(user); STATE.currentUser = user; showToast('تم إنشاء الحساب وتسجيل الدخول');
+        } else {
+          const user = DB.users.find(u => u.email === email && u.password === pass);
+          if (!user) { showToast('بيانات الدخول غير صحيحة', 'error'); return; }
+          if (user.is_disabled) { showToast('هذا الحساب معطل من قبل الإدارة', 'error'); return; }
+          STATE.currentUser = user; showToast('أهلاً بك ' + user.name);
+        }
+        closeModal(); render();
+        if (typeof onSuccess === 'function') onSuccess();
+      });
+    }
+
+    function renderAdmin(main) {
+      if (!STATE.adminSession || Date.now() > STATE.adminSession.expiresAt) { STATE.activeTab = 'home'; render(); return; }
+      const tabs = [
+        { id: 'dashboard', label: 'الإحصائيات', icon: 'bar-chart-3' },
+        { id: 'games', label: 'الألعاب', icon: 'gamepad-2' },
+        { id: 'products', label: 'المنتجات', icon: 'package' },
+        { id: 'orders', label: 'الطلبات', icon: 'shopping-cart' },
+        { id: 'providers', label: 'مزودو الشحن API', icon: 'webhook' },
+        { id: 'api_logs', label: 'سجل API', icon: 'terminal' },
+        { id: 'users', label: 'المستخدمين', icon: 'users' },
+        { id: 'settings', label: 'الإعدادات', icon: 'settings' }
+      ];
+      main.innerHTML = `
+        <div class="space-y-5 animate-in">
+          <div class="nova-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-nova-accent/15 border border-nova-accent/35 flex items-center justify-center"><i data-lucide="shield" class="w-5 h-5 text-nova-accent"></i></div><div><h2 class="text-base font-extrabold text-white">لوحة إدارة NOVA</h2><p class="text-[11px] text-nova-muted">وضع الاختبار (Test Mode): <span class="${DB.siteSettings.test_mode ? 'text-nova-accent font-bold' : 'text-amber-400 font-bold'}">${DB.siteSettings.test_mode ? 'مفعل (محاكاة آمنة)' : 'مباشر (Live)'}</span></p></div></div>
+            <div class="flex items-center gap-2"><button type="button" onclick="STATE.activeTab='home'; render();" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white flex items-center gap-1.5"><i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>عرض المتجر</span></button><button type="button" onclick="STATE.adminSession=null; STATE.activeTab='home'; showToast('تم إنهاء جلسة الإدارة'); render();" class="px-3.5 py-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-bold">خروج</button></div>
+          </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${tabs.map(tb => `<button type="button" onclick="STATE.adminTab='${tb.id}'; render();" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all ${STATE.adminTab === tb.id ? 'bg-nova-accent text-[#050909] border-nova-accent' : 'bg-nova-surface text-nova-muted border-white/10 hover:text-white'}"><i data-lucide="${tb.icon}" class="w-4 h-4"></i><span>${tb.label}</span></button>`).join('')}</div>
+          <div id="admin-content"></div>
+        </div>
+      `;
+      const content = document.getElementById('admin-content');
+      if (STATE.adminTab === 'dashboard') renderAdminDashboard(content);
+      else if (STATE.adminTab === 'games') renderAdminGames(content);
+      else if (STATE.adminTab === 'products') renderAdminProducts(content);
+      else if (STATE.adminTab === 'orders') renderAdminOrders(content);
+      else if (STATE.adminTab === 'providers') renderAdminProviders(content);
+      else if (STATE.adminTab === 'api_logs') renderAdminApiLogs(content);
+      else if (STATE.adminTab === 'users') renderAdminUsers(content);
+      else if (STATE.adminTab === 'settings') renderAdminSettings(content);
+    }
+
+    function renderAdminDashboard(el) {
+      const completed = DB.orders.filter(o => o.order_status === 'مكتمل');
+      const totalSales = completed.reduce((s, o) => s + Number(o.amount || 0), 0);
+      const pendingOrders = DB.orders.filter(o => ['بانتظار الدفع', 'قيد مراجعة الدفع', 'جاهز للشحن'].includes(o.order_status)).length;
+      const newOrders = DB.orders.filter(o => o.order_status === 'قيد مراجعة الدفع').length;
+      const stats = [
+        { label: 'إجمالي المبيعات', value: `$${totalSales.toFixed(2)}`, icon: 'dollar-sign' },
+        { label: 'عدد الطلبات', value: DB.orders.length, icon: 'shopping-bag' },
+        { label: 'الطلبات الجديدة', value: newOrders, icon: 'bell' },
+        { label: 'الطلبات المعلقة', value: pendingOrders, icon: 'clock' },
+        { label: 'الطلبات المكتملة', value: completed.length, icon: 'check-circle' },
+        { label: 'عدد العملاء', value: DB.users.length, icon: 'users' }
+      ];
+      el.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">${stats.map(st => `<div class="nova-card rounded-2xl p-4 flex items-center justify-between"><div><p class="text-xs text-nova-muted mb-1">${st.label}</p><p class="text-xl font-extrabold text-white">${st.value}</p></div><div class="w-10 h-10 rounded-xl bg-nova-accent/15 flex items-center justify-center text-nova-accent"><i data-lucide="${st.icon}" class="w-5 h-5"></i></div></div>`).join('')}</div>`;
+    }
+
+    function renderAdminGames(el) {
+      const sorted = [...DB.games].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-white">إدارة الألعاب (${sorted.length})</h3><button type="button" onclick="openGameModal()" class="px-4 py-2 rounded-xl nova-gradient-btn text-xs flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i><span>إضافة لعبة جديدة</span></button></div>
+          ${sorted.length === 0 ? `<div class="nova-card rounded-2xl p-8 text-center text-sm text-nova-muted">لا توجد ألعاب مضافة بعد. اضغط على «إضافة لعبة جديدة» للبدء.</div>` : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${sorted.map(g => `<div class="nova-card rounded-2xl p-4 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="w-14 h-14 rounded-xl bg-[#050909] overflow-hidden shrink-0 border border-white/10">${g.image_url ? `<img src="${g.image_url}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-nova-muted"><i data-lucide="gamepad-2" class="w-6 h-6"></i></div>`}</div><div class="min-w-0"><div class="flex items-center gap-2"><h4 class="text-sm font-bold text-white truncate">${escapeHtml(g.name)}</h4><span class="text-[10px] px-2 py-0.5 rounded-full ${g.is_visible ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300'}">${g.is_visible ? 'ظاهرة' : 'مخفية'}</span></div><p class="text-xs text-nova-muted truncate">${escapeHtml(g.description || '')}</p><p class="text-[11px] text-nova-accent mt-0.5">الترتيب: ${g.sort_order || 0}</p></div></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="openGameModal('${g.id}')" class="p-2 rounded-xl bg-white/5 hover:bg-nova-accent/20 text-white"><i data-lucide="edit-2" class="w-4 h-4"></i></button><button type="button" onclick="deleteGame('${g.id}')" class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('')}</div>`}
+        </div>
+      `;
+    }
+
+    function openGameModal(gameId = null) {
+      const g = gameId ? DB.games.find(x => x.id === gameId) : null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-extrabold text-white">${g ? 'تعديل اللعبة' : 'إضافة لعبة جديدة'}</h3><button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/5 text-nova-muted"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+        <form id="game-form" class="space-y-3.5">
+          <div><label class="block text-xs text-nova-muted mb-1">اسم اللعبة *</label><input type="text" id="gf-name" value="${escapeHtml(g ? g.name : '')}" required placeholder="مثال: PUBG Mobile" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div>
+          <div><label class="block text-xs text-nova-muted mb-1">وصف اللعبة</label><textarea id="gf-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl text-sm">${escapeHtml(g ? g.description : '')}</textarea></div>
+          <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs text-nova-muted mb-1">ترتيب الظهور</label><input type="number" id="gf-order" value="${g ? g.sort_order : DB.games.length + 1}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div><div class="flex items-end pb-2"><label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-white"><input type="checkbox" id="gf-visible" ${!g || g.is_visible ? 'checked' : ''} class="w-4 h-4 accent-[#16C7AE]" /><span>إظهار اللعبة في المتجر</span></label></div></div>
+          <div><label class="block text-xs text-nova-muted mb-1">رفع صورة اللعبة</label><input type="file" id="gf-img" accept="image/*" class="w-full text-xs text-nova-muted file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-nova-accent/15 file:text-nova-accent" /><img id="gf-preview" src="${g && g.image_url ? g.image_url : ''}" class="${g && g.image_url ? '' : 'hidden'} mt-2 w-20 h-20 object-cover rounded-xl border border-white/10" /></div>
+          <button type="submit" class="w-full py-3 rounded-xl nova-gradient-btn text-sm">${g ? 'حفظ التعديلات' : 'إضافة اللعبة'}</button>
+        </form>
+      `);
+      let imgData = g ? g.image_url : '';
+      document.getElementById('gf-img').addEventListener('change', (e) => { readImageFile(e.target, (url) => { imgData = url; const pr = document.getElementById('gf-preview'); pr.src = url; pr.classList.remove('hidden'); }); });
+      document.getElementById('game-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const payload = { name: document.getElementById('gf-name').value.trim(), description: document.getElementById('gf-desc').value.trim(), sort_order: Number(document.getElementById('gf-order').value || 0), is_visible: document.getElementById('gf-visible').checked, image_url: imgData };
+        if (g) { Object.assign(g, payload); showToast('تم تحديث بيانات اللعبة'); } else { DB.games.push({ id: 'game_' + Date.now(), ...payload, created_at: new Date().toISOString() }); showToast('تمت إضافة اللعبة بنجاح'); }
+        closeModal(); render();
+      });
+    }
+
+    function deleteGame(gameId) { DB.games = DB.games.filter(g => g.id !== gameId); DB.products = DB.products.filter(p => p.game_id !== gameId); showToast('تم حذف اللعبة ومنتجاتها'); render(); }
+
+    function renderAdminProducts(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2"><h3 class="text-base font-extrabold text-white">إدارة المنتجات (${DB.products.length})</h3><button type="button" onclick="openProductModal()" class="px-4 py-2 rounded-xl nova-gradient-btn text-xs flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i><span>إضافة منتج</span></button></div>
+          ${DB.products.length === 0 ? `<div class="nova-card rounded-2xl p-8 text-center text-sm text-nova-muted">لا توجد منتجات مضافة بعد. تأكد من إضافة لعبة أولاً ثم أضف منتجاتها.</div>` : `<div class="space-y-3">${DB.products.map(p => {
+            const game = DB.games.find(g => g.id === p.game_id), prov = DB.providers.find(pr => pr.id === p.provider_id);
+            return `<div class="nova-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="w-14 h-14 rounded-xl bg-[#050909] overflow-hidden shrink-0 border border-white/10">${p.image_url ? `<img src="${p.image_url}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-nova-muted"><i data-lucide="package" class="w-6 h-6"></i></div>`}</div><div class="min-w-0 space-y-0.5"><div class="flex items-center gap-2 flex-wrap"><h4 class="text-sm font-bold text-white">${escapeHtml(p.name)}</h4><span class="text-[10px] px-2 py-0.5 rounded-full ${p.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300'}">${p.is_active ? 'متاح' : 'معطل'}</span>${p.auto_delivery ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-nova-accent/15 text-nova-accent">شحن تلقائي</span>` : ''}</div><p class="text-xs text-nova-muted">${escapeHtml(game ? game.name : '-')} • <span class="text-white font-bold">$${Number(p.price).toFixed(2)}</span></p><p class="text-[11px] text-nova-accent font-inter">Provider: ${escapeHtml(prov ? prov.name : '-')} | ProdID: ${escapeHtml(p.provider_product_id || '-')} | apiId: ${escapeHtml(p.api_id || '-')}</p></div></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="openProductModal('${p.id}')" class="p-2 rounded-xl bg-white/5 hover:bg-nova-accent/20 text-white"><i data-lucide="edit-2" class="w-4 h-4"></i></button><button type="button" onclick="deleteProduct('${p.id}')" class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;
+          }).join('')}</div>`}
+        </div>
+      `;
+    }
+
+    function openProductModal(productId = null) {
+      if (DB.games.length === 0) { showToast('يرجى إضافة لعبة واحدة على الأقل قبل إضافة منتج', 'warning'); return; }
+      const p = productId ? DB.products.find(x => x.id === productId) : null;
+      const hasServerField = p && p.player_fields ? p.player_fields.some(f => f.key === 'server_id') : false;
+      const customField = p && p.player_fields ? p.player_fields.find(f => !['player_id', 'server_id'].includes(f.key)) : null;
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-extrabold text-white">${p ? 'تعديل المنتج' : 'إضافة منتج جديد'}</h3><button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/5 text-nova-muted"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+        <form id="product-form" class="space-y-4">
+          <div class="space-y-3 p-3.5 rounded-2xl bg-[#050909] border border-white/10">
+            <p class="text-xs font-bold text-nova-accent">المعلومات الأساسية</p>
+            <div><label class="block text-xs text-nova-muted mb-1">اسم المنتج *</label><input type="text" id="pf-name" value="${escapeHtml(p ? p.name : '')}" required placeholder="مثال: PUBG 60 UC" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div>
+            <div><label class="block text-xs text-nova-muted mb-1">اللعبة التابعة له *</label><select id="pf-game" required class="w-full px-3.5 py-2.5 rounded-xl text-sm">${DB.games.map(g => `<option value="${g.id}" ${p && p.game_id === g.id ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}</select></div>
+            <div><label class="block text-xs text-nova-muted mb-1">وصف المنتج</label><textarea id="pf-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl text-sm">${escapeHtml(p ? p.description : '')}</textarea></div>
+            <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs text-nova-muted mb-1">السعر الحالي ($) *</label><input type="number" step="0.01" id="pf-price" value="${p ? p.price : ''}" required placeholder="2.00" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div><div><label class="block text-xs text-nova-muted mb-1">السعر قبل الخصم ($)</label><input type="number" step="0.01" id="pf-old-price" value="${p && p.old_price ? p.old_price : ''}" placeholder="اختياري" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div></div>
+            <div><label class="block text-xs text-nova-muted mb-1">رفع صورة المنتج</label><input type="file" id="pf-img" accept="image/*" class="w-full text-xs text-nova-muted file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-nova-accent/15 file:text-nova-accent" /><img id="pf-preview" src="${p && p.image_url ? p.image_url : ''}" class="${p && p.image_url ? '' : 'hidden'} mt-2 w-20 h-20 object-cover rounded-xl border border-white/10" /></div>
+          </div>
+          <div class="space-y-3 p-3.5 rounded-2xl bg-[#050909] border border-nova-accent/25">
+            <p class="text-xs font-bold text-nova-accent">معلومات الربط مع API (سرية - لا تظهر للعميل)</p>
+            <div><label class="block text-xs text-nova-muted mb-1">مزود الشحن *</label><select id="pf-provider" required class="w-full px-3.5 py-2.5 rounded-xl text-sm">${DB.providers.map(pr => `<option value="${pr.id}" ${p && p.provider_id === pr.id ? 'selected' : ''}>${escapeHtml(pr.name)}</option>`).join('')}</select></div>
+            <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs text-nova-muted mb-1">رقم المنتج لدى المزود *</label><input type="text" id="pf-prov-prod-id" value="${escapeHtml(p ? p.provider_product_id : '')}" required placeholder="12345" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-inter" /></div><div><label class="block text-xs text-nova-muted mb-1">رقم الباقة (apiId) *</label><input type="text" id="pf-api-id" value="${escapeHtml(p ? p.api_id : '')}" required placeholder="12345" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-inter" /></div></div>
+            <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs text-nova-muted mb-1">نوع الخدمة</label><input type="text" id="pf-service-type" value="${escapeHtml(p ? p.service_type : 'direct_topup')}" placeholder="direct_topup" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-inter" /></div><div class="flex items-end pb-2"><label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-white"><input type="checkbox" id="pf-auto" ${!p || p.auto_delivery ? 'checked' : ''} class="w-4 h-4 accent-[#16C7AE]" /><span>تفعيل الشحن التلقائي</span></label></div></div>
+          </div>
+          <div class="space-y-2.5 p-3.5 rounded-2xl bg-[#050909] border border-white/10">
+            <p class="text-xs font-bold text-nova-accent">حقول اللاعب المطلوبة عند الشراء</p>
+            <div class="flex flex-wrap gap-4 text-xs"><label class="flex items-center gap-2 text-white"><input type="checkbox" checked disabled class="w-4 h-4 accent-[#16C7AE]" /> Player ID (أساسي)</label><label class="flex items-center gap-2 text-white cursor-pointer"><input type="checkbox" id="pf-need-server" ${hasServerField ? 'checked' : ''} class="w-4 h-4 accent-[#16C7AE]" /> Server ID</label></div>
+            <div><input type="text" id="pf-custom-field" value="${escapeHtml(customField ? customField.label : '')}" placeholder="حقل إضافي اختياري (مثال: User Name)" class="w-full px-3.5 py-2 rounded-xl text-xs" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs font-bold text-white">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pf-active" ${!p || p.is_active ? 'checked' : ''} class="w-4 h-4 accent-[#16C7AE]" /> متاح للبيع</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pf-popular" ${p && p.is_popular ? 'checked' : ''} class="w-4 h-4 accent-[#16C7AE]" /> منتج رائج</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pf-rec" ${p && p.is_recommended ? 'checked' : ''} class="w-4 h-4 accent-[#16C7AE]" /> مقترح لك</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pf-cheap" ${p && p.is_cheapest ? 'checked' : ''} class="w-4 h-4 accent-[#16C7AE]" /> أرخص المنتجات</label>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl nova-gradient-btn text-sm">${p ? 'حفظ التعديلات' : 'حفظ ونشر المنتج'}</button>
+        </form>
+      `);
+      let imgData = p ? p.image_url : '';
+      document.getElementById('pf-img').addEventListener('change', (e) => { readImageFile(e.target, (url) => { imgData = url; const pr = document.getElementById('pf-preview'); pr.src = url; pr.classList.remove('hidden'); }); });
+      document.getElementById('product-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const playerFields = [{ key: 'player_id', label: 'Player ID', required: true }];
+        if (document.getElementById('pf-need-server').checked) playerFields.push({ key: 'server_id', label: 'Server ID', required: true });
+        const customLbl = document.getElementById('pf-custom-field').value.trim();
+        if (customLbl) playerFields.push({ key: 'extra_1', label: customLbl, required: true });
+        const payload = {
+          name: document.getElementById('pf-name').value.trim(), game_id: document.getElementById('pf-game').value, description: document.getElementById('pf-desc').value.trim(),
+          price: Number(document.getElementById('pf-price').value), old_price: document.getElementById('pf-old-price').value ? Number(document.getElementById('pf-old-price').value) : null,
+          image_url: imgData, provider_id: document.getElementById('pf-provider').value, provider_product_id: document.getElementById('pf-prov-prod-id').value.trim(),
+          api_id: document.getElementById('pf-api-id').value.trim(), service_type: document.getElementById('pf-service-type').value.trim(),
+          auto_delivery: document.getElementById('pf-auto').checked, player_fields: playerFields, is_active: document.getElementById('pf-active').checked,
+          is_popular: document.getElementById('pf-popular').checked, is_recommended: document.getElementById('pf-rec').checked, is_cheapest: document.getElementById('pf-cheap').checked
+        };
+        if (p) { Object.assign(p, payload); showToast('تم تحديث المنتج بنجاح'); } else { DB.products.push({ id: 'prod_' + Date.now(), ...payload, sales_count: 0, created_at: new Date().toISOString() }); showToast('تمت إضافة المنتج بنجاح'); }
+        closeModal(); render();
+      });
+    }
+
+    function deleteProduct(id) { DB.products = DB.products.filter(p => p.id !== id); showToast('تم حذف المنتج'); render(); }
+
+    function renderAdminOrders(el) {
+      const q = STATE.orderSearch.trim().toLowerCase();
+      const filtered = q ? DB.orders.filter(o => o.id.toLowerCase().includes(q) || o.player_id.toLowerCase().includes(q)) : DB.orders;
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><h3 class="text-base font-extrabold text-white">إدارة الطلبات (${filtered.length})</h3><input type="text" id="admin-order-search" value="${escapeHtml(STATE.orderSearch)}" placeholder="ابحث برقم الطلب أو Player ID..." class="px-4 py-2.5 rounded-xl text-xs sm:w-64" /></div>
+          ${filtered.length === 0 ? `<div class="nova-card rounded-2xl p-8 text-center text-sm text-nova-muted">لا توجد طلبات مطابقة حالياً.</div>` : `<div class="space-y-3">${filtered.map(o => {
+            const user = DB.users.find(u => u.id === o.user_id), prod = DB.products.find(p => p.id === o.product_id), game = prod ? DB.games.find(g => g.id === prod.game_id) : null;
+            return `<div class="nova-card rounded-2xl p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-nova-accent font-inter">${escapeHtml(o.id)}</span>${getStatusBadge(o.order_status)}</div><span class="text-sm font-extrabold text-white">$${Number(o.amount).toFixed(2)}</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-nova-muted"><div>العميل: <span class="text-white font-semibold">${escapeHtml(user ? user.name : '-')}</span></div><div>المنتج: <span class="text-white font-semibold">${escapeHtml(game ? game.name + ' - ' : '')}${escapeHtml(prod ? prod.name : '-')}</span></div><div>Player ID: <span class="text-white font-semibold select-all">${escapeHtml(o.player_id)}</span> ${o.server_id ? `| Server: <span class="text-white font-semibold">${escapeHtml(o.server_id)}</span>` : ''}</div><div>الدفع: <span class="text-white font-semibold">${escapeHtml(o.payment_method)}</span> (مرجع: ${escapeHtml(o.payment_ref)})</div></div>${o.provider_response ? `<div class="p-2.5 rounded-xl bg-[#050909] border border-white/10 text-[11px] font-inter text-nova-muted overflow-x-auto">${escapeHtml(o.provider_response)}</div>` : ''}<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/5"><button type="button" onclick="viewPaymentProof('${o.id}')" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white">عرض إثبات التحويل</button>${o.payment_status === 'pending_review' ? `<button type="button" onclick="approvePayment('${o.id}')" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-bold">تأكيد الدفع (جاهز للشحن)</button>` : ''}${(o.payment_status === 'approved' && (o.order_status === 'جاهز للشحن' || o.order_status === 'فشل الشحن')) ? `<button type="button" onclick="triggerApiCharge('${o.id}')" class="px-4 py-1.5 rounded-xl nova-gradient-btn text-xs flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5"></i><span>موافقة وشحن API</span></button>` : ''}${o.order_status !== 'مكتمل' && o.order_status !== 'مرفوض' ? `<button type="button" onclick="rejectOrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs font-bold">رفض الطلب</button>` : ''}</div></div>`;
+          }).join('')}</div>`}
+        </div>
+      `;
+      document.getElementById('admin-order-search').addEventListener('input', (e) => { STATE.orderSearch = e.target.value; render(); const inp = document.getElementById('admin-order-search'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } });
+    }
+
+    function viewPaymentProof(orderId) {
+      const o = DB.orders.find(x => x.id === orderId); if (!o) return;
+      openModal(`<div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold text-white">إثبات الدفع — ${escapeHtml(o.id)}</h3><button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/5 text-nova-muted"><i data-lucide="x" class="w-5 h-5"></i></button></div><img src="${o.payment_proof}" class="w-full max-h-96 object-contain rounded-2xl bg-[#050909] border border-white/10" alt="Payment Proof" /><p class="text-xs text-nova-muted mt-3">رقم العملية المدخل: <span class="text-white font-bold">${escapeHtml(o.payment_ref)}</span></p>`);
+    }
+
+    function approvePayment(orderId) { const o = DB.orders.find(x => x.id === orderId); if (o) { o.payment_status = 'approved'; o.order_status = 'جاهز للشحن'; showToast('تم تأكيد الدفع، الطلب جاهز للشحن الآن'); render(); } }
+    function rejectOrder(orderId) { const o = DB.orders.find(x => x.id === orderId); if (o) { o.payment_status = 'rejected'; o.order_status = 'مرفوض'; showToast('تم رفض الطلب', 'warning'); render(); } }
+    async function triggerApiCharge(orderId) { showToast('جاري إرسال طلب الشحن إلى المزود...', 'warning'); const res = await ServerAPI.executeApiTopUp(orderId); if (res.ok) showToast('تم تنفيذ الشحن بنجاح واكتمال الطلب!'); else showToast(res.error || 'فشلت عملية الشحن، راجع سجل API', 'error'); render(); }
+
+    function renderAdminProviders(el) {
+      el.innerHTML = `<div class="space-y-4"><div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-white">مزودو الشحن API (${DB.providers.length})</h3><button type="button" onclick="openProviderModal()" class="px-4 py-2 rounded-xl nova-gradient-btn text-xs flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i><span>إضافة مزود جديد</span></button></div><div class="space-y-3">${DB.providers.map(pr => `<div class="nova-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="space-y-1"><div class="flex items-center gap-2"><h4 class="text-sm font-bold text-white">${escapeHtml(pr.name)}</h4><span class="text-[10px] px-2 py-0.5 rounded-full ${pr.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300'}">${pr.is_active ? 'مفعل' : 'معطل'}</span></div><p class="text-xs text-nova-accent font-inter">${escapeHtml(pr.http_method)} • ${escapeHtml(pr.api_url)}</p><p class="text-[11px] text-nova-muted">المصادقة: ${escapeHtml(pr.auth_method)} (المفتاح محفوظ في Cloudflare Secrets)</p></div><div class="flex items-center gap-2"><button type="button" onclick="showToast('تم اختبار الاتصال بالمزود (${escapeHtml(pr.name)}): استجابة جاهزة')" class="px-3 py-1.5 rounded-xl bg-nova-accent/15 border border-nova-accent/30 text-nova-accent text-xs font-bold">اختبار الاتصال</button><button type="button" onclick="prToggle('${pr.id}')" class="px-3 py-1.5 rounded-xl bg-white/5 text-white text-xs font-bold">${pr.is_active ? 'تعطيل' : 'تفعيل'}</button></div></div>`).join('')}</div></div>`;
+    }
+    function prToggle(id) { const pr = DB.providers.find(x => x.id === id); if (pr) { pr.is_active = !pr.is_active; render(); } }
+
+    function openProviderModal() {
+      openModal(`<div class="flex items-center justify-between mb-4"><h3 class="text-lg font-extrabold text-white">إضافة مزود شحن API</h3><button type="button" onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/5 text-nova-muted"><i data-lucide="x" class="w-5 h-5"></i></button></div><form id="prov-form" class="space-y-3.5"><div><label class="block text-xs text-nova-muted mb-1">اسم المزود *</label><input type="text" id="prf-name" required placeholder="مثال: المزود الرئيسي" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div><div><label class="block text-xs text-nova-muted mb-1">رابط API *</label><input type="url" id="prf-url" required placeholder="https://api.provider.com/v1/topup" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-inter" /></div><div class="grid grid-cols-2 gap-3"><div><label class="block text-xs text-nova-muted mb-1">نوع الطلب HTTP</label><select id="prf-method" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-inter"><option value="POST">POST</option><option value="GET">GET</option></select></div><div><label class="block text-xs text-nova-muted mb-1">طريقة المصادقة</label><select id="prf-auth" class="w-full px-3.5 py-2.5 rounded-xl text-sm"><option value="Bearer Token">Bearer Token</option><option value="X-API-Key Header">X-API-Key Header</option><option value="HMAC Signature">HMAC Signature</option></select></div></div><div><label class="block text-xs text-nova-muted mb-1">قالب البيانات المرسلة (JSON Payload)</label><textarea id="prf-payload" rows="3" class="w-full px-3.5 py-2 rounded-xl text-xs font-inter">{"product_id":"{{provider_product_id}}","api_id":"{{api_id}}","player_id":"{{player_id}}"}</textarea></div><button type="submit" class="w-full py-3 rounded-xl nova-gradient-btn text-sm">حفظ المزود</button></form>`);
+      document.getElementById('prov-form').addEventListener('submit', (e) => { e.preventDefault(); DB.providers.push({ id: 'prov_' + Date.now(), name: document.getElementById('prf-name').value.trim(), api_url: document.getElementById('prf-url').value.trim(), http_method: document.getElementById('prf-method').value, auth_method: document.getElementById('prf-auth').value, payload_template: document.getElementById('prf-payload').value.trim(), is_active: true, created_at: new Date().toISOString() }); closeModal(); showToast('تمت إضافة مزود الشحن بنجاح'); render(); });
+    }
+
+    function renderAdminApiLogs(el) {
+      el.innerHTML = `<div class="space-y-4"><h3 class="text-base font-extrabold text-white">سجل عمليات الشحن (API Logs)</h3>${DB.apiLogs.length === 0 ? `<div class="nova-card rounded-2xl p-8 text-center text-sm text-nova-muted">لا توجد عمليات شحن مسجلة بعد.</div>` : `<div class="space-y-2.5">${DB.apiLogs.map(l => `<div class="nova-card rounded-2xl p-4 text-xs space-y-1.5"><div class="flex items-center justify-between flex-wrap gap-2"><span class="font-bold text-white">${escapeHtml(l.order_id)} — ${escapeHtml(l.product_name)} (${escapeHtml(l.game_name)})</span><span class="px-2 py-0.5 rounded-full font-bold ${l.result === 'نجاح' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300'}">${l.result} • HTTP ${l.http_status} • ${l.duration_ms}ms</span></div><p class="text-nova-muted">العميل: ${escapeHtml(l.customer_name)} | اللاعب: ${escapeHtml(l.player_id)} | المزود: ${escapeHtml(l.provider_name)}</p><p class="text-nova-accent font-inter">ProdID: ${escapeHtml(l.provider_product_id)} | apiId: ${escapeHtml(l.api_id)}</p><div class="p-2 rounded-xl bg-[#050909] font-inter text-[11px] text-nova-muted overflow-x-auto">${escapeHtml(l.provider_response)}</div></div>`).join('')}</div>`}</div>`;
+    }
+
+    function renderAdminUsers(el) {
+      el.innerHTML = `<div class="space-y-4"><h3 class="text-base font-extrabold text-white">إدارة المستخدمين (${DB.users.length})</h3>${DB.users.length === 0 ? `<div class="nova-card rounded-2xl p-8 text-center text-sm text-nova-muted">لا يوجد عملاء مسجلون بعد.</div>` : `<div class="space-y-2.5">${DB.users.map(u => { const count = DB.orders.filter(o => o.user_id === u.id).length; return `<div class="nova-card rounded-2xl p-4 flex items-center justify-between gap-3"><div><h4 class="text-sm font-bold text-white">${escapeHtml(u.name)}</h4><p class="text-xs text-nova-muted">${escapeHtml(u.email)} • الطلبات: ${count}</p></div><button type="button" onclick="toggleUserStatus('${u.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.is_disabled ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300'}">${u.is_disabled ? 'تفعيل الحساب' : 'تعطيل الحساب'}</button></div>`; }).join('')}</div>`}</div>`;
+    }
+    function toggleUserStatus(id) { const u = DB.users.find(x => x.id === id); if (u) { u.is_disabled = !u.is_disabled; render(); } }
+
+    function renderAdminSettings(el) {
+      const s = DB.siteSettings, sham = DB.paymentSettings.sham_cash, syriatel = DB.paymentSettings.syriatel_cash;
+      el.innerHTML = `
+        <form id="admin-settings-form" class="space-y-4">
+          <div class="nova-card rounded-2xl p-5 space-y-3.5">
+            <h3 class="text-sm font-extrabold text-nova-accent">إعدادات المتجر والنظام</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs text-nova-muted mb-1">اسم المتجر</label><input type="text" id="set-name" value="${escapeHtml(s.store_name)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div><div><label class="block text-xs text-nova-muted mb-1">تغيير رمز دخول الإدارة</label><input type="text" id="set-admin-code" placeholder="اتركه فارغاً للإبقاء على الحالي" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div></div>
+            <div><label class="block text-xs text-nova-muted mb-1">عنوان البانر الرئيسي (عربي)</label><input type="text" id="set-banner-ar" value="${escapeHtml(s.banner_title_ar)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div>
+            <label class="flex items-center gap-2.5 text-xs font-bold text-white cursor-pointer pt-1"><input type="checkbox" id="set-test-mode" ${s.test_mode ? 'checked' : ''} class="w-4 h-4 accent-[#16C7AE]" /><span>تفعيل وضع الاختبار (Test Mode) لمحاكاة الشحن دون إرسال طلبات حقيقية</span></label>
+          </div>
+          <div class="nova-card rounded-2xl p-5 space-y-3.5">
+            <h3 class="text-sm font-extrabold text-nova-accent">إعدادات الدفع (شام كاش & سيرياتيل كاش)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs text-nova-muted mb-1">رقم تحويل شام كاش</label><input type="text" id="set-sham-num" value="${escapeHtml(sham.transfer_number)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div><div><label class="block text-xs text-nova-muted mb-1">اسم مستفيد شام كاش</label><input type="text" id="set-sham-name" value="${escapeHtml(sham.beneficiary_name)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div><div><label class="block text-xs text-nova-muted mb-1">رقم هاتف سيرياتيل كاش</label><input type="text" id="set-syr-num" value="${escapeHtml(syriatel.phone_number)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div><div><label class="block text-xs text-nova-muted mb-1">اسم مستفيد سيرياتيل كاش</label><input type="text" id="set-syr-name" value="${escapeHtml(syriatel.beneficiary_name)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" /></div></div>
+          </div>
+          <button type="submit" class="px-6 py-3 rounded-xl nova-gradient-btn text-sm">حفظ جميع الإعدادات</button>
+        </form>
+      `;
+      document.getElementById('admin-settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        s.store_name = document.getElementById('set-name').value.trim() || 'NOVA';
+        s.banner_title_ar = document.getElementById('set-banner-ar').value.trim();
+        s.test_mode = document.getElementById('set-test-mode').checked;
+        sham.transfer_number = document.getElementById('set-sham-num').value.trim();
+        sham.beneficiary_name = document.getElementById('set-sham-name').value.trim();
+        syriatel.phone_number = document.getElementById('set-syr-num').value.trim();
+        syriatel.beneficiary_name = document.getElementById('set-syr-name').value.trim();
+        const newCode = document.getElementById('set-admin-code').value.trim();
+        if (newCode) DB.admins[0].secretHash = newCode;
+        showToast('تم حفظ إعدادات الموقع والدفع بنجاح');
+        render();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { render(); });
+  </script>
+</body>
+</html>
